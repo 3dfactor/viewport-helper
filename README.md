@@ -2,6 +2,12 @@
 
 A performance-optimized TypeScript library for caching viewport dimensions and element rectangles to prevent layout reflows and improve web application performance.
 
+> [!WARNING]
+> This library is still in early development and may not be suitable for production use. It is recommended to use it in a development environment and testing only. Before it reaches 1.0.0, it may undergo significant changes and deprecations.
+
+> [!NOTE]
+> This library is designed for use in web applications and is not intended for use in server-side rendering or Node.js environments.
+
 ## Features
 
 - 🚀 **Performance-optimized** - Caches viewport units (lvh, svh) and element rects to avoid costly reflows
