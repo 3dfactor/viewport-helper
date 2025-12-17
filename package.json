@@ -1,0 +1,59 @@
+{
+  "name": "viewport-helper",
+  "version": "0.0.1",
+  "type": "module",
+  "description": "Performance-optimized viewport dimensions and element rect caching",
+  "license": "MIT",
+  "author": "3dfactor",
+  "homepage": "https://github.com/3dfactor/viewport-helper#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/3dfactor/viewport-helper.git"
+  },
+  "bugs": {
+    "url": "https://github.com/3dfactor/viewport-helper/issues"
+  },
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "default": "./dist/esm/index.js",
+        "types": "./dist/esm/index.d.ts"
+      },
+      "require": {
+        "default": "./dist/cjs/index.js",
+        "types": "./dist/cjs/index.d.ts"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "npm run clean && npm run build:esm && npm run build:cjs && npm run postbuild",
+    "build:esm": "tsc -p tsconfig.esm.json",
+    "build:cjs": "tsc -p tsconfig.cjs.json",
+    "clean": "rm -rf dist",
+    "postbuild": "node scripts/postbuild.js",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "viewport",
+    "performance",
+    "cache",
+    "lvh",
+    "svh",
+    "getBoundingClientRect",
+    "reflow",
+    "resize",
+    "scroll resize",
+    "phone resize"
+  ],
+  "devDependencies": {
+    "typescript": "^5.3.0"
+  }
+}
