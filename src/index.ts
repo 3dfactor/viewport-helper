@@ -17,7 +17,7 @@ interface CachedRect {
 /**
  * Custom event detail for resize events.
  */
-export interface SizeManagerResizeDetail {
+export interface ViewportHelperResizeDetail {
   lvh: number;
   svh: number;
   innerWidth: number;
@@ -30,18 +30,18 @@ export interface SizeManagerResizeDetail {
   };
 }
 
-export type ResizeViewportEvent = CustomEvent<SizeManagerResizeDetail>;
+export type ResizeViewportEvent = CustomEvent<ViewportHelperResizeDetail>;
 
 /**
- * Event map for SizeManager events.
+ * Event map for ViewportHelper events.
  * That holds an object with string keys and Event types as values.
  */
-interface SizeManagerEventMap {
+interface ViewportHelperEventMap {
   resize: ResizeViewportEvent;
 }
 
 /**
- * SizeManager provides performance-optimized access to viewport dimensions and element rectangles.
+ * ViewportHelper provides performance-optimized access to viewport dimensions and element rectangles.
  *
  * It caches viewport units (lvh, svh) and window dimensions to avoid costly reflows,
  * and provides intelligent caching for element bounding rectangles that automatically
@@ -49,22 +49,22 @@ interface SizeManagerEventMap {
  *
  * @example
  * ```typescript
- * import sizeManager from './sizeManager';
+ * import viewportHelper from 'viewport-helper';
  *
  * // Get viewport dimensions (cached, no reflow)
- * const viewportHeight = sizeManager.lvh();
+ * const viewportHeight = viewportHelper.lvh();
  *
  * // Get element rect (cached until scroll/resize)
  * const element = document.querySelector('.my-element');
- * const rect = sizeManager.rect(element);
+ * const rect = viewportHelper.rect(element);
  *
  * // Listen for meaningful viewport changes (won't fire on mobile scroll)
- * sizeManager.addEventListener("resize", (event) => {
+ * viewportHelper.addEventListener("resize", (event) => {
  *   console.log('Viewport changed:', event.detail);
  * });
  * ```
  */
-class SizeManager extends EventTarget {
+class ViewportHelper extends EventTarget {
   private _lvh: number = 0;
   private _svh: number = 0;
   private _width: number = 0;
@@ -82,7 +82,9 @@ class SizeManager extends EventTarget {
     super();
 
     if (typeof window === "undefined") {
-      console.warn("SizeManager: window is undefined, skipping initialization");
+      console.warn(
+        "ViewportHelper: window is undefined, skipping initialization",
+      );
       return;
     }
 
@@ -216,7 +218,7 @@ class SizeManager extends EventTarget {
         cached._needsUpdate = true;
       });
 
-      const eventData: SizeManagerResizeDetail = {
+      const eventData: ViewportHelperResizeDetail = {
         lvh: this._lvh,
         svh: this._svh,
         innerWidth: this._width,
@@ -229,7 +231,7 @@ class SizeManager extends EventTarget {
         },
       };
 
-      const event: CustomEvent<SizeManagerResizeDetail> = new CustomEvent(
+      const event: CustomEvent<ViewportHelperResizeDetail> = new CustomEvent(
         "resize",
         {
           detail: eventData,
@@ -281,7 +283,7 @@ class SizeManager extends EventTarget {
    *
    * // Safe to call repeatedly in animation loop - cached!
    * requestAnimationFrame(() => {
-   *   const rect = sizeManager.rect(element);
+   *   const rect = viewportHelper.rect(element);
    *   console.log(`Element is at x: ${rect.x}, y: ${rect.y}`);
    * });
    * ```
@@ -340,9 +342,9 @@ class SizeManager extends EventTarget {
    * @example
    * ```typescript
    * const element = document.querySelector('.box') as HTMLElement;
-   * sizeManager.rect(element); // Start tracking
+   * viewportHelper.rect(element); // Start tracking
    * // ... later ...
-   * sizeManager.untrack(element); // Stop tracking
+   * viewportHelper.untrack(element); // Stop tracking
    * ```
    */
   untrack(el: HTMLElement): void {
@@ -358,7 +360,7 @@ class SizeManager extends EventTarget {
    * @example
    * ```typescript
    * // Clear all tracked elements when navigating away
-   * sizeManager.clearTracked();
+   * viewportHelper.clearTracked();
    * ```
    */
   clearTracked(): void {
@@ -376,7 +378,7 @@ class SizeManager extends EventTarget {
    *
    * @example
    * ```typescript
-   * const height = sizeManager.lvh(); // Defaults to 100
+   * const height = viewportHelper.lvh(); // Defaults to 100
    * console.log(`Large viewport height: ${height}px`);
    * ```
    */
@@ -394,7 +396,7 @@ class SizeManager extends EventTarget {
    *
    * @example
    * ```typescript
-   * const height = sizeManager.svh(50); // Defaults to 100
+   * const height = viewportHelper.svh(50); // Defaults to 100
    * console.log(`Small viewport height: ${height}px`);
    * ```
    */
@@ -412,7 +414,7 @@ class SizeManager extends EventTarget {
    *
    * @example
    * ```typescript
-   * const width = sizeManager.innerWidth();
+   * const width = viewportHelper.innerWidth();
    * console.log(`Window width: ${width}px`);
    * ```
    */
@@ -428,7 +430,7 @@ class SizeManager extends EventTarget {
    *
    * @example
    * ```typescript
-   * const height = sizeManager.innerHeight();
+   * const height = viewportHelper.innerHeight();
    * console.log(`Window height: ${height}px`);
    * ```
    */
@@ -443,7 +445,7 @@ class SizeManager extends EventTarget {
    *
    * @example
    * ```typescript
-   * const { lvh, svh, innerWidth, innerHeight } = sizeManager.getAll();
+   * const { lvh, svh, innerWidth, innerHeight } = viewportHelper.getAll();
    * console.log(`Viewport: ${innerWidth}x${innerHeight}`);
    * console.log(`LVH: ${lvh}, SVH: ${svh}`);
    * ```
@@ -458,9 +460,9 @@ class SizeManager extends EventTarget {
   }
 
   // Override addEventListener with proper typing
-  addEventListener<K extends keyof SizeManagerEventMap>(
+  addEventListener<K extends keyof ViewportHelperEventMap>(
     type: K,
-    listener: (this: SizeManager, ev: SizeManagerEventMap[K]) => any,
+    listener: (this: ViewportHelper, ev: ViewportHelperEventMap[K]) => any,
     options?: boolean | AddEventListenerOptions,
   ): void;
   addEventListener(
@@ -473,9 +475,9 @@ class SizeManager extends EventTarget {
   }
 
   // Override removeEventListener with proper typing
-  removeEventListener<K extends keyof SizeManagerEventMap>(
+  removeEventListener<K extends keyof ViewportHelperEventMap>(
     type: K,
-    listener: (this: SizeManager, ev: SizeManagerEventMap[K]) => any,
+    listener: (this: ViewportHelper, ev: ViewportHelperEventMap[K]) => any,
     options?: boolean | EventListenerOptions,
   ): void;
   removeEventListener(
@@ -497,7 +499,7 @@ class SizeManager extends EventTarget {
    * @example
    * ```typescript
    * // On app unmount or cleanup
-   * sizeManager.destroy();
+   * viewportHelper.destroy();
    * ```
    */
   destroy(): void {
@@ -532,33 +534,33 @@ class SizeManager extends EventTarget {
 }
 
 /**
- * Singleton instance of SizeManager.
+ * Singleton instance of ViewportHelper.
  *
  * Import and use this instance throughout your application to get consistent
  * cached viewport dimensions and element rectangles without causing layout reflows.
  *
  * @example
  * ```typescript
- * import sizeManager from './sizeManager';
+ * import viewportHelper from 'viewport-helper';
  *
  * // Get viewport dimensions
- * const height = sizeManager.lvh(50);
- * const { lvh, svh, innerWidth, innerHeight } = sizeManager.getAll();
+ * const height = viewportHelper.lvh(50);
+ * const { lvh, svh, innerWidth, innerHeight } = viewportHelper.getAll();
  *
  * // Listen for viewport changes
- * sizeManager.addEventListener("resize", (event) => {
+ * viewportHelper.addEventListener("resize", (event) => {
  *   console.log('Viewport changed:', event.detail);
  * });
  *
  * // Track element rects (safe in animation loops)
  * const element = document.querySelector('.my-element') as HTMLElement;
  * requestAnimationFrame(() => {
- *   const rect = sizeManager.rect(element); // Cached, no reflow!
+ *   const rect = viewportHelper.rect(element); // Cached, no reflow!
  *   console.log(rect.top, rect.left);
  * });
  *
  * // Stop tracking when done
- * sizeManager.untrack(element);
+ * viewportHelper.untrack(element);
  * ```
  */
-export default new SizeManager();
+export default new ViewportHelper();

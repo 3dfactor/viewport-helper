@@ -27,22 +27,22 @@ npm install viewport-helper
 ## Quick Start
 
 ```typescript
-import sizeManager from "viewport-helper";
+import viewportHelper from "viewport-helper";
 
 // Get cached viewport dimensions (no reflow!)
-const height = sizeManager.lvh(); // 100lvh in pixels
-const smallHeight = sizeManager.svh(50); // 50svh in pixels
-const width = sizeManager.innerWidth();
+const height = viewportHelper.lvh(); // 100lvh in pixels
+const smallHeight = viewportHelper.svh(50); // 50svh in pixels
+const width = viewportHelper.innerWidth();
 
 // Get all dimensions at once
-const { lvh, svh, innerWidth, innerHeight } = sizeManager.getAll();
+const { lvh, svh, innerWidth, innerHeight } = viewportHelper.getAll();
 
 // Track element rectangles efficiently
 const element = document.querySelector(".my-element") as HTMLElement;
-const rect = sizeManager.rect(element); // Cached until element changes
+const rect = viewportHelper.rect(element); // Cached until element changes
 
 // Listen for viewport changes
-sizeManager.addEventListener("resize", (event) => {
+viewportHelper.addEventListener("resize", (event) => {
   console.log("Viewport changed:", event.detail);
 });
 ```
@@ -56,9 +56,9 @@ sizeManager.addEventListener("resize", (event) => {
 Gets the cached large viewport height (lvh) in pixels.
 
 ```typescript
-const fullHeight = sizeManager.lvh(); // 100lvh (default)
-const halfHeight = sizeManager.lvh(50); // 50lvh
-const preciseHeight = sizeManager.lvh(100, false); // Unrounded
+const fullHeight = viewportHelper.lvh(); // 100lvh (default)
+const halfHeight = viewportHelper.lvh(50); // 50lvh
+const preciseHeight = viewportHelper.lvh(100, false); // Unrounded
 ```
 
 #### `svh(size?: number, round?: boolean): number`
@@ -66,8 +66,8 @@ const preciseHeight = sizeManager.lvh(100, false); // Unrounded
 Gets the cached small viewport height (svh) in pixels.
 
 ```typescript
-const fullHeight = sizeManager.svh(); // 100svh (default)
-const quarterHeight = sizeManager.svh(25); // 25svh
+const fullHeight = viewportHelper.svh(); // 100svh (default)
+const quarterHeight = viewportHelper.svh(25); // 25svh
 ```
 
 #### `innerWidth(): number`
@@ -75,7 +75,7 @@ const quarterHeight = sizeManager.svh(25); // 25svh
 Gets the cached window.innerWidth value.
 
 ```typescript
-const width = sizeManager.innerWidth();
+const width = viewportHelper.innerWidth();
 ```
 
 #### `innerHeight(): number`
@@ -83,7 +83,7 @@ const width = sizeManager.innerWidth();
 Gets the cached window.innerHeight value.
 
 ```typescript
-const height = sizeManager.innerHeight();
+const height = viewportHelper.innerHeight();
 ```
 
 #### `getAll(): object`
@@ -91,7 +91,7 @@ const height = sizeManager.innerHeight();
 Gets all cached viewport dimensions at once.
 
 ```typescript
-const dimensions = sizeManager.getAll();
+const dimensions = viewportHelper.getAll();
 // Returns: { lvh: number, svh: number, innerWidth: number, innerHeight: number }
 ```
 
@@ -105,11 +105,11 @@ Gets the cached bounding rectangle for an element. Safe to call repeatedly in an
 const element = document.querySelector(".box") as HTMLElement;
 
 // First call measures and caches
-const rect = sizeManager.rect(element);
+const rect = viewportHelper.rect(element);
 
 // Subsequent calls return cached values until invalidated
 requestAnimationFrame(() => {
-  const cachedRect = sizeManager.rect(element); // No reflow!
+  const cachedRect = viewportHelper.rect(element); // No reflow!
   console.log(`Position: ${cachedRect.x}, ${cachedRect.y}`);
 });
 ```
@@ -119,7 +119,7 @@ requestAnimationFrame(() => {
 Stops tracking an element's bounding rectangle and removes it from cache.
 
 ```typescript
-sizeManager.untrack(element);
+viewportHelper.untrack(element);
 ```
 
 #### `clearTracked(): void`
@@ -127,7 +127,7 @@ sizeManager.untrack(element);
 Clears all tracked elements from the cache.
 
 ```typescript
-sizeManager.clearTracked();
+viewportHelper.clearTracked();
 ```
 
 ### Events
@@ -137,7 +137,7 @@ sizeManager.clearTracked();
 Fired when viewport dimensions actually change (not on mobile scroll).
 
 ```typescript
-sizeManager.addEventListener("resize", (event) => {
+viewportHelper.addEventListener("resize", (event) => {
   const { lvh, svh, innerWidth, innerHeight, changed } = event.detail;
 
   if (changed.lvh) {
@@ -153,7 +153,7 @@ sizeManager.addEventListener("resize", (event) => {
 **Event Detail Interface:**
 
 ```typescript
-interface SizeManagerResizeDetail {
+interface ViewportHelperResizeDetail {
   lvh: number;
   svh: number;
   innerWidth: number;
@@ -175,7 +175,7 @@ Cleans up all resources used by the size manager.
 
 ```typescript
 // Call during app teardown
-sizeManager.destroy();
+viewportHelper.destroy();
 ```
 
 ## Use Cases
@@ -183,13 +183,13 @@ sizeManager.destroy();
 ### 1. Performance-Critical Animations
 
 ```typescript
-import sizeManager from "viewport-helper";
+import viewportHelper from "viewport-helper";
 
 const animateElement = (element: HTMLElement) => {
   requestAnimationFrame(() => {
     // No layout reflow - values are cached!
-    const rect = sizeManager.rect(element);
-    const viewportHeight = sizeManager.lvh();
+    const rect = viewportHelper.rect(element);
+    const viewportHeight = viewportHelper.lvh();
 
     // Perform calculations safely
     if (rect.top > viewportHeight) {
@@ -202,11 +202,11 @@ const animateElement = (element: HTMLElement) => {
 ### 2. Responsive Design with Viewport Units
 
 ```typescript
-import sizeManager from "viewport-helper";
+import viewportHelper from "viewport-helper";
 
 const updateLayout = () => {
-  const isMobile = sizeManager.innerWidth() < 768;
-  const height = isMobile ? sizeManager.svh() : sizeManager.lvh();
+  const isMobile = viewportHelper.innerWidth() < 768;
+  const height = isMobile ? viewportHelper.svh() : viewportHelper.lvh();
 
   document.documentElement.style.setProperty(
     "--viewport-height",
@@ -214,20 +214,20 @@ const updateLayout = () => {
   );
 };
 
-sizeManager.addEventListener("resize", updateLayout);
+viewportHelper.addEventListener("resize", updateLayout);
 updateLayout(); // Initial setup
 ```
 
 ### 3. Scroll-Based Effects
 
 ```typescript
-import sizeManager from "viewport-helper";
+import viewportHelper from "viewport-helper";
 
 const handleScroll = () => {
   document.querySelectorAll(".parallax").forEach((element) => {
     // Cached rect - no performance penalty!
-    const rect = sizeManager.rect(element);
-    const progress = rect.top / sizeManager.innerHeight();
+    const rect = viewportHelper.rect(element);
+    const progress = rect.top / viewportHelper.innerHeight();
 
     element.style.transform = `translateY(${progress * 50}px)`;
   });
@@ -239,12 +239,12 @@ window.addEventListener("scroll", handleScroll, { passive: true });
 ### 4. Dynamic Content Layout
 
 ```typescript
-import sizeManager from "viewport-helper";
+import viewportHelper from "viewport-helper";
 
 const positionModal = (modal: HTMLElement) => {
-  const modalRect = sizeManager.rect(modal);
-  const viewportHeight = sizeManager.lvh();
-  const viewportWidth = sizeManager.innerWidth();
+  const modalRect = viewportHelper.rect(modal);
+  const viewportHeight = viewportHelper.lvh();
+  const viewportWidth = viewportHelper.innerWidth();
 
   // Center modal without causing reflow
   modal.style.left = `${(viewportWidth - modalRect.width) / 2}px`;
