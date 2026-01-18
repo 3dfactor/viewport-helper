@@ -212,7 +212,11 @@ class ViewportHelper extends EventTarget {
     this._width = window.innerWidth;
     this._height = window.innerHeight;
 
-    if (this._lvh !== prevLvh || this._svh !== prevSvh) {
+    if (
+      this._width !== prevWidth ||
+      this._lvh !== prevLvh ||
+      this._svh !== prevSvh
+    ) {
       // Invalidate all rect caches on viewport resize
       this.rectCache.forEach((cached) => {
         cached._needsUpdate = true;
